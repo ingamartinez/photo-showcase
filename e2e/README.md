@@ -247,10 +247,10 @@ defined`. Do not pre-start a server: reuse is off, and a server already on
 
 This suite is not wired into `.github/workflows/ci.yml` and should not be:
 it depends on a real local Postgres and a real local dev server, and its
-whole reason to exist is verifying something _behind a login_ that
-`photo-shipper` is explicitly forbidden from obtaining a session for against
-production (see `AGENTS.md`). It only ever runs on a developer's or an
-agent's own machine, on purpose.
+whole reason to exist is verifying something _behind a login_. It never runs
+against production, and no step here may obtain a production session (see
+`AGENTS.md`). It only ever runs on a developer's or an agent's own machine, on
+purpose.
 
 The pure logic underneath it — the port/identity derivation, the navigation
 guard, the fixture-gallery seeding decisions — lives in `tooling/` precisely so

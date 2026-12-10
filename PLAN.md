@@ -6,8 +6,8 @@
 >
 > Board: **https://kaneo.alejoframes.com** → workspace `Personal` → project
 > `photo-showcase` (`l9zugjc535smuvbyp833258n`). Operated by **MCP** (server `kaneo`).
-> `kanban/` is a frozen historical archive: do not edit it. This plan stays the
-> source of truth for **design and rationale**; what moves is the card, not the plan.
+> This plan stays the source of truth for **design and rationale**; what moves is the
+> card, not the plan.
 
 > Personal photography portfolio + private client gallery delivery.
 > Domain: **alejoframes.com** (apex — the photography brand). Sibling project `findash` lives on `findash.alejoframes.com`.

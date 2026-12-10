@@ -9,7 +9,7 @@
 
 ## Task tracking
 
-This project uses **Kaneo** (self-hosted, MCP) for task management. Create a task per slice, claim it before coding (move it to `in-progress` and comment the owner), and move it to `done` only once the slice's acceptance criteria are verified. Keep the board and the code in sync at all times.
+This project uses **Kaneo** (self-hosted, MCP) for task management. The board protocol — columns, epic vs slice, relations, the append-only description rule and how a slice is claimed — lives in the [`photo-board`](./.pi/skills/photo-board/SKILL.md) skill; read it before reading, moving, claiming or editing a card. Create a task per slice, claim it before coding, and move it to `done` only once the slice's acceptance criteria are verified. Keep the board and the code in sync at all times.
 
 ## Source of truth
 
@@ -19,7 +19,7 @@ This project uses **Kaneo** (self-hosted, MCP) for task management. Create a tas
 
 Priority order is set by the project owner and overrides the plan's own sequencing: **the admin dashboard first, the public site last.**
 
-Never merge to `main` without a claimed task, and never obtain a session against production for a test or a check.
+Never merge to `main` without a claimed task, never merge a slice whose acceptance criteria are unverified, and never obtain a session against production for a test or a check.
 
 ### The design mocks are the visual source of truth
 

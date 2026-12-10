@@ -11,7 +11,7 @@ The orchestrator's thread is paid at orchestrator prices. A seat that reads 400K
 
 ## What you read
 
-1. The task by ID and its epic — `kanban-md show <id>`. They define what the slice must do and
+1. The task by ID and its epic — `get_task <id>` (MCP kaneo). They define what the slice must do and
    which traps already cost this project real debugging time.
 2. **Only the code the task points at**, plus the nearest existing pattern it must follow.
    Follow imports one hop, not five. Use the `codegraph_explore` tool (`mcp__codegraph__*`, or

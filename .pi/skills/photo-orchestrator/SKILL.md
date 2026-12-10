@@ -14,9 +14,9 @@ worktree; pi supplies each seat. Nothing here goes through herdr or OpenCode —
 
 ## Read before acting
 
-1. The task by ID — `kanban-md show <id>`. **The board is the source of truth.** Its body carries
+1. The task by ID — `get_task <id>` (MCP kaneo). **The board is the source of truth.** Its body carries
    the goal, verified context, acceptance criteria and known traps. Read its epic too
-   (`kanban-md show <parent-id>`) for the contract that holds across the group.
+   (`get_task <parent-id>`) for the contract that holds across the group.
 2. `KANBAN.md` for board conventions, statuses, claims and shipping rules.
 3. `PLAN.md` only for background. Where the task and `PLAN.md` disagree, the task wins — and the
    divergence gets recorded in the task body.
@@ -47,8 +47,8 @@ about it that are not obvious:
 ## The slice, end to end
 
 ```
-1. Pick work     kanban-md list --status backlog --unblocked --priority critical --compact
-2. Claim         kanban-md move <id> in-progress --claim agent-1
+1. Pick work     Kaneo list_tasks → Backlog, unblocked, priority urgent/high
+2. Claim         Kaneo update_task_status <id> in-progress + comment the owner
 3. Workspace     new-lane.sh <id> --slug <slug>   ← you run this from the PRIMARY checkout
                  → lane=<path> worktree=name:<name>   (every seat below gets --worktree name:<name>)
 4. Explore       start-seat.sh explore --id <id>      (optional when the body fixes the how)
@@ -57,8 +57,8 @@ about it that are not obvious:
                  "APPROVED by owner (<date>)" to the task body. Do not start step 6 without it.
 6. Implement     start-seat.sh implement --id <id>
 7. Review        start-seat.sh review --id <id>        (after the implementer commits)
-8. Ship          kanban-md move <id> shipping --claim agent-1, then start-seat.sh ship --id <id>
-9. Close         kanban-md move <id> done --claim agent-1 — only when live and verified, or its
+8. Ship          Kaneo update_task_status <id> shipping, then start-seat.sh ship --id <id>
+9. Close         Kaneo update_task_status <id> done — only when live and verified, or its
                  unverifiable-behind-login gap is written into the body.
 ```
 

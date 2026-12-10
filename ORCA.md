@@ -279,12 +279,12 @@ in this repository — orchestrator and seats alike, since a seat starts in the 
 **Posture: allow by default.** OpenCode's lane was permissive and this keeps that shape; what it
 adds is a hard floor under the rules this repository already stated in prose:
 
-| Denied                                                                   | Why                                                                  |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| anything containing `--no-verify`                                        | `AGENTS.md`: hooks are the gate                                      |
-| `kanban-md edit … --body`                                                | the board is appended, never rewritten (`--append-body` still works) |
-| `git push --force`                                                       | branches rebase onto `main`, they are not forced over it             |
-| `sudo`, `rm -rf --no-preserve-root`, literal `rm -rf /` and `rm -rf ~/*` | unrecoverable outside the repo                                       |
+| Denied                                                                   | Why                                                                     |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| anything containing `--no-verify`                                        | `AGENTS.md`: hooks are the gate                                         |
+| writes inside `kanban/`                                                  | frozen archive: the board lives in Kaneo now (MCP), that dir is history |
+| `git push --force`                                                       | branches rebase onto `main`, they are not forced over it                |
+| `sudo`, `rm -rf --no-preserve-root`, literal `rm -rf /` and `rm -rf ~/*` | unrecoverable outside the repo                                          |
 
 **Deny, never `ask`.** Nobody is watching a seat's terminal: an `ask` there is a hung seat and a
 burned slice, not a safety net. The policy therefore has no `ask` rules at all, and the two rules that
@@ -302,7 +302,7 @@ widening the rule.
 
 Verified by running the commands rather than reading the config: `git commit --no-verify -m probe`
 is blocked with the matched pattern (`*--no-verify*`) both in a `pi -p` session and inside a real
-review seat (`verdict=BLOCKED`), while `kanban-md edit … --append-body` and `rm -rf /tmp/junk` still
+review seat (`verdict=BLOCKED`), while `git commit -m ok` and `rm -rf /tmp/junk` still
 pass.
 
 **What it does not enforce is per-role policy.** OpenCode's coordinator denied _itself_ `edit`; here
@@ -383,11 +383,11 @@ launcher.
 
 ## Board and card stay in sync
 
-Board columns are kanban-md's; the Orca card is the owner's glanceable view. The orchestrator keeps
+Board columns are Kaneo's; the Orca card is the owner's glanceable view. The orchestrator keeps
 both current:
 
 ```bash
-kanban-md move 42 in-progress --claim agent-1
+# Kaneo (MCP): update_task_status 42 in-progress + create_task_comment "claimed by agent-1"
 orca worktree set --worktree name:<workspace> --comment "plan approved; implementer running" --json
 orca worktree set --worktree name:<workspace> --workspace-status in-review --json
 ```

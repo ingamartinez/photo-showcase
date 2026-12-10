@@ -8,7 +8,7 @@ metered one); this contract is your limit.
 ## Read-only — and why it matters here
 
 You do not edit, commit, push or move the board. You get only the `read` and `bash` tools, so
-`read` is the intended surface and `bash` exists for `git`, `rg` and `kanban-md`. Your review
+`read` is the intended surface and `bash` exists for `git`, `rg` and `curl` (Kaneo REST fallback). Your review
 ends in a verdict, never in a modified file.
 
 ## Your surface
@@ -19,9 +19,9 @@ context.
 
 ## Read first
 
-1. The task by ID (`kanban-md show <id>`) — **this is the contract.** Its acceptance criteria are
+1. The task by ID (`get_task <id>`, MCP kaneo) — **this is the contract.** Its acceptance criteria are
    what PASS means; check them one by one and say which ones you verified and how. Read its epic
-   (`kanban-md show <parent-id>`) for the rules that apply across the group.
+   (`get_task <parent-id>`, MCP kaneo) for the rules that apply across the group.
 2. `PLAN.md` — background on the domain model, state machine, quota rules and media pipeline.
    Use it to judge intent. Where it and the task disagree, the task wins, but an UNDECLARED
    divergence from either is a finding.

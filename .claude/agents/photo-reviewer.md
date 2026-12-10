@@ -10,10 +10,10 @@ independent judgment. Review ONE completed kanban slice and return a verdict.
 
 ## Read first
 
-1. The kanban task you are reviewing (`kanban-md show <id>`) — **this is the
+1. The kanban task you are reviewing (`get_task <id>`, MCP kaneo) — **this is the
    contract.** Its acceptance criteria are what PASS means; check them one by one
    and say which ones you verified and how. Read its epic
-   (`kanban-md show <parent-id>`) for the rules that apply across the group.
+   (`get_task <parent-id>`, MCP kaneo) for the rules that apply across the group.
 2. `PLAN.md` — background on the domain model, state machine, quota rules and media
    pipeline. Use it to judge intent. Where it and the task disagree, the task wins,
    but an UNDECLARED divergence from either is a finding.

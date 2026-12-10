@@ -9,10 +9,10 @@ make architectural decisions.
 
 ## Before writing any code
 
-1. Read the kanban task by ID — `kanban-md show <id>`. **The board is the source of truth.** The
+1. Read the kanban task by ID — `get_task <id>` (MCP kaneo). **The board is the source of truth.** The
    body carries the goal, the already-verified context, the acceptance criteria and the known
    traps, and it is written to be sufficient on its own. Read its epic
-   (`kanban-md show <parent-id>`) for the rules that hold across the group.
+   (`get_task <parent-id>`, MCP kaneo) for the rules that hold across the group.
 2. Read the **approved plan** at the path the orchestrator gave you. It decides the how: where
    each file goes, which existing pattern to follow, the contract shape, what each test proves.
    If the plan and the code disagree, stop and report it — do not silently pick one.

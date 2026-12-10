@@ -1,81 +1,100 @@
-# Task Management with kanban-md
+# Task Management with Kaneo
 
-This project uses **kanban-md** as the task board. Every task is a Markdown file under `kanban/`.
-You (the agent) own the board: claim tasks, work them, and move them as you go.
+<!-- BOARD-EN-KANEO -->
 
-The board itself is gitignored (`kanban/`) — it is local working state, not a committed artifact.
-This file, `AGENTS.md`, and the sub-agent definitions under `.claude/agents/` ARE committed;
-`.gitignore` excludes `.claude/*` but re-includes `.claude/agents/`.
+> ## 📋 The task board lives in Kaneo (since 2026-12-10)
+>
+> Board: **https://kaneo.alejoframes.com** → workspace `Personal`
+> (`453f89ed184e27e2760777f259134e8d`) → project `photo-showcase`
+> (`l9zugjc535smuvbyp833258n`).
+>
+> Operated by **MCP** (server `kaneo`: `list_tasks`, `get_task`, `create_task`,
+> `update_task_status`, `create_task_comment`, `search`). REST + `~/.kaneo-api-key`
+> works for scripts, but MCP is the normal path for agents.
+>
+> `kanban/` is a **frozen historical archive: do not edit it.** Every migrated card
+> keeps `**Tarjeta original:** kanban-md #NNN` in its description, so any old
+> reference resolves with `search`.
+
+This project uses a **Kaneo** board, self-hosted at `kaneo.alejoframes.com`. You (the
+agent) own the board: claim tasks, work them, and move them as you go.
+
+The board used to be `kanban-md` files under `kanban/`; that directory is kept for
+history only. This file, `AGENTS.md`, and the sub-agent definitions under
+`.claude/agents/` ARE committed; `.gitignore` excludes `.claude/*` but re-includes
+`.claude/agents/`.
 
 ## The board is the source of truth
 
-**The board — not `PLAN.md` — is what the work follows.** A task's body carries the
-goal, the verified context, the acceptance criteria and the traps. Read the task
+**The board — not `PLAN.md` — is what the work follows.** A task's description carries
+the goal, the verified context, the acceptance criteria and the traps. Read the task
 before anything else; it is written to be sufficient on its own.
 
 `PLAN.md` remains the background: why the product is shaped this way, the domain
 model, the business rules, the reasoning behind decisions. Consult it for rationale.
 When the two disagree, **the board wins**, and the disagreement gets recorded in the
-task body so the drift is visible instead of silent. (This has already happened once:
-the identity model collapsed `clients` into `users`, deviating from `PLAN.md` §6.)
+task (a comment or the description) so the drift is visible instead of silent.
 
 ## Board conventions
 
-- Statuses: `epics` (containers, never worked) and `backlog` → `in-progress` → `review` → `shipping` → `done`. (`archived` exists but is unused.)
-- `in-progress`, `review` and `shipping` require a claim (`require_claim: true`). Always pass `--claim agent-1`.
-- `shipping` is its own column because getting a slice to production is the longest
+- Columns in Kaneo: `Epics` → `Backlog` → `In Progress` → `Shipping` → `Done`.
+  `archived` is a **virtual** task status, not a column: it shows up for tasks moved
+  to the archive, and it cannot be created as a column (the slug is reserved).
+- Priorities are Kanban's four: `low`, `medium`, `high`, `urgent`. The old `critical`
+  maps to `urgent`.
+- `In Progress` and `Shipping` are claims: a task in one of them has an owner.
+  Name the owner in a comment when you move it (`create_task_comment`) — Kaneo has no
+  CLI `--claim` flag.
+- `Shipping` is its own column because getting a slice to production is the longest
   and most failure-prone step — CI, a merge, a deploy, and a live verification, all
   depending on systems outside this machine. Without it, a slice that passed review
-  but broke on deploy sits in `review`, pointing at the wrong problem.
-- `done` means live in production and verified there. Not merged. Not "should work".
+  but broke on deploy sits in `In Progress`, pointing at the wrong problem.
+- `Done` means live in production and verified there. Not merged. Not "should work".
   The one sanctioned exception is behaviour behind a login — see "What the shipping
-  agent cannot verify" below. Such a slice reaches `done` with the gap written into
-  its own body, never with a silent claim of verification.
+  agent cannot verify" below. Such a slice reaches `Done` with the gap written into
+  the task, never with a silent claim of verification.
 - One task per vertical slice. A slice is vertical: it should leave the app in a
   working, deployable state on its own.
-- Titles short and action-oriented. The body carries the detail — and it should carry
-  **all** of it: a task that needs a conversation to be understood is not ready.
+- Titles short and action-oriented. The description carries the detail — and it should
+  carry **all** of it: a task that needs a conversation to be understood is not ready.
 
 ## Epics
 
-Work is grouped with kanban-md's native parent/child support. Epics are tasks tagged
-`epic`, titled `EPIC — …`, and every slice is created with `--parent <epic-id>`.
+Epics are tasks in the **Epics** column, tagged `epic`, titled `EPIC — …`. They are
+never claimed, implemented, or moved to `In Progress`: they are containers and context.
 
-- **Epics are never claimed, implemented, or moved to `in-progress`.** They are
-  containers and context. Only leaf slices get worked.
-- Epics live in their own `epics` column, not in `backlog`. This is why the unused
-  `todo` status was renamed in `kanban/config.yml`: a rule that says "never claim an
-  epic" is only as good as everyone's memory, whereas keeping them out of `backlog`
-  means a query for workable tasks cannot return one.
-- An epic body holds what is true across all its slices — what already exists, the
-  rules that must hold everywhere, and what "done" means for the group.
-- An epic moves to `done` only when all its children are `done`.
+- Every slice names its epic in the description (`Epic: EPIC — …`). When the MCP
+  exposes subtasks, the epic is the parent; otherwise the name in the description is
+  the link.
+- An epic description holds what is true across all its slices — what already exists,
+  the rules that must hold everywhere, and what "done" means for the group.
+- An epic moves to `Done` only when all its slices are `Done`.
 
-```bash
-kanban-md list --tag epic --compact       # the eight epics
-kanban-md list --parent 3 --compact       # the slices inside one epic
+```text
+list_tasks                      # the whole board: data.columns[].tasks
+search "EPIC"                   # or filter by the epic tag/title
 ```
 
 ## Dependencies
 
-Slices declare real ordering with `--depends-on <ids>`. Choose the next task by
-listing what is actually unblocked, highest priority first, then claim it:
+A slice declares real ordering in its description (`Depends on: #12, #14` — the Kaneo
+`number`, visible as `#NNN` in the UI). Choose the next task by reading what is
+actually unblocked, highest priority first, then move it:
 
-```bash
-kanban-md list --status backlog --unblocked --priority critical --compact
-kanban-md move <id> in-progress --claim agent-1
+```text
+list_tasks                                  # board by column, with number + title
+get_task <taskId>                           # read the "Depends on" line
+update_task_status <taskId> in-progress
 ```
 
-**Do not use `kanban-md pick` here.** Verified against 0.36.1 and 0.37.0: `pick` accepts neither
-`--unblocked` nor `--priority`, so it will happily hand you a low-priority task whose
-dependencies are unfinished. The two-step above is deliberate — the choice of what to
-work on next should be made looking at the unblocked set, not delegated to an ID sort.
+The choice of what to work on next is made looking at the unblocked set, not
+delegated to an ID sort.
 
 ## Priority policy
 
 Set by the project owner, and it overrides the order things appear in `PLAN.md`:
 
-1. **The admin dashboard first** — epics 1, 2 and 3 (`critical`). The photographer
+1. **The admin dashboard first** — epics 1, 2 and 3 (`urgent`). The photographer
    must be able to run a real session end to end before anything else is polished.
 2. Then the client-facing gallery and delivery — epics 4 and 5 (`high`).
 3. GraphQL and operations — epics 6 and 8 (`medium`).
@@ -87,42 +106,42 @@ Every slice passes through three sub-agents: `photo-implementer` writes the code
 `photo-reviewer` (fresh context) audits it, and only then `photo-shipper` takes it
 to production. Each hands off to the next; none of them skips ahead.
 
-1. **Board first**: the backlog is already populated with 8 epics and 34 slices. New
-   work becomes a task before it becomes code:
+1. **Board first**: new work becomes a task before it becomes code:
 
-   ```bash
-   kanban-md create "Title" --parent <epic-id> --status backlog --priority high \
-     --tags media --depends-on 13,14 --estimate 4h --body "…"
+   ```text
+   create_task title="…" priority=high status=to-do
    ```
 
-2. **Claim the next unblocked task** before any work (see Dependencies below — do
-   not use `kanban-md pick`):
+   Then edit it to fill the description (goal, context, acceptance criteria, traps,
+   `Epic: …`, `Depends on: …`) and attach the `epic`/tag labels.
 
-   ```bash
-   kanban-md list --status backlog --unblocked --priority critical --compact
-   kanban-md move <id> in-progress --claim agent-1
+2. **Claim the next unblocked task** before any work:
+
+   ```text
+   list_tasks                                  # read the Backlog column
+   update_task_status <taskId> in-progress
+   create_task_comment taskId=<taskId> content="Claimed by agent-1"
    ```
 
 3. **Implement**: delegate to the `photo-implementer` sub-agent with the task ID.
    It reads the task and its epic first, `PLAN.md` for background, then writes code
    and tests and reports back. Do not start another task while one is in flight.
 
-4. **Hand off to review**:
-
-   ```bash
-   kanban-md handoff <id> --claim agent-1 --note "what changed, what to look at" --timestamp
-   ```
+4. **Hand off to review**: move it to `In Progress` review state and comment the
+   handoff (`create_task_comment` with what changed and what to look at, plus the
+   branch/commit SHA — never a working tree).
 
 5. **Review**: delegate to the `photo-reviewer` sub-agent with the task ID and the
    changed files. It returns `VERDICT: PASS` or `VERDICT: FAIL` with findings.
-   - **FAIL** → send the findings back to `photo-implementer`, move the task back
-     to `in-progress`, and repeat from step 3. Never close a failed review.
+   - **FAIL** → send the findings back to `photo-implementer`, and repeat from step 3.
+     Never close a failed review.
    - **PASS** → proceed.
 
-6. **Ship it**: move the task, then delegate to the `photo-shipper` sub-agent:
+6. **Ship it**: move the task to `Shipping`, then delegate to the `photo-shipper`
+   sub-agent:
 
-   ```bash
-   kanban-md move <id> shipping --claim agent-1
+   ```text
+   update_task_status <taskId> shipping
    ```
 
    It makes the work-unit commits, reproduces the CI build in a clean worktree,
@@ -130,24 +149,20 @@ to production. Each hands off to the next; none of them skips ahead.
    production — including that `findash`, which shares the droplet, is still
    healthy. It refuses to ship a slice that did not pass review.
 
-   If shipping fails, the task STAYS in `shipping`. That is the column's whole
+   If shipping fails, the task STAYS in `Shipping`. That is the column's whole
    purpose: a slice stuck between merged and working is a distinct, visible state,
    not a review problem.
 
 7. **Close it** only after the slice is live and verified:
 
-   ```bash
-   kanban-md move <id> done --claim agent-1
+   ```text
+   update_task_status <taskId> done
    ```
 
-   If the shipper reported acceptance criteria it could not verify, append them to
-   the task body BEFORE closing — name what was and was not confirmed live, and what
-   the owner should open to close it. The board's own rule is that drift gets
-   recorded rather than silently resolved; an unverifiable criterion is drift.
-
-   ```bash
-   kanban-md edit <id> --claim agent-1 --append-body "…"
-   ```
+   If the shipper reported acceptance criteria it could not verify, write them into
+   the task BEFORE closing — name what was and was not confirmed live, and what the
+   owner should open to close it. Drift gets recorded, not silently resolved; an
+   unverifiable criterion is drift.
 
 8. Repeat until the backlog is empty.
 
@@ -212,56 +227,52 @@ cost is accepted instead, and paid like this:
   it exists because an agent shipping #38 invented its own path into production
   auth when it found none sanctioned, and the improvisation looked entirely
   reasonable.
-- Every such gap is written into the task body at close, naming the criteria.
+- Every such gap is written into the task at close, naming the criteria.
 - **The owner verifies by hand.** For an admin-facing or client-facing slice that
   is the last step, and the slice is not truly finished until it happens.
 
 If this ever becomes too expensive — enough slices, enough manual checks — reopen
 the decision rather than letting an agent route around it.
 
-## Command reference (verified against kanban-md 0.37.0)
+## MCP reference
 
-Board config is schema **v11**. It migrated automatically from v10 on the first
-0.37.0 run; a v10 binary will no longer open it. If this board is ever opened from
-a second machine, upgrade that client first.
+Server `kaneo` — OAuth (sign in once per client; API keys work for REST, not MCP).
+`list_tasks` returns the **whole board** as `data.columns[].tasks` plus
+`pagination.total`, 100 tasks per page — it is not a flat list. Comments are created
+with `create_task_comment`; Kaneo stores them in the `activity` table
+(`type = 'comment'`), not in `comment`.
 
-| Action                | Command                                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Create task           | `kanban-md create "Title" --parent <id> --status backlog --priority high --tags media --depends-on 13 --estimate 4h --body "…"` |
-| List tasks            | `kanban-md list --status backlog,in-progress`                                                                                   |
-| List epics            | `kanban-md list --tag epic --compact`                                                                                           |
-| List an epic's slices | `kanban-md list --parent <id> --compact`                                                                                        |
-| Show a task           | `kanban-md show <id>`                                                                                                           |
-| See what is workable  | `kanban-md list --status backlog --unblocked --priority critical --compact`                                                     |
-| Claim it              | `kanban-md move <id> in-progress --claim agent-1`                                                                               |
-| Hand off to review    | `kanban-md handoff <id> --claim agent-1 --note "…" --timestamp`                                                                 |
-| Hand to shipping      | `kanban-md move <id> shipping --claim agent-1`                                                                                  |
-| Close it              | `kanban-md move <id> done --claim agent-1`                                                                                      |
-| Undo a wrong move     | `kanban-md edit <id> --clear-started --clear-completed --release`                                                               |
-| Board summary         | `kanban-md board`                                                                                                               |
+| Action             | MCP tool                                                      |
+| ------------------ | ------------------------------------------------------------- |
+| Create task        | `create_task` (title, description, priority, status)          |
+| List tasks / board | `list_tasks` (project `photo-showcase`, board shape)          |
+| List epics         | `list_tasks` + filter `epic` tag / `EPIC —` title             |
+| Show a task        | `get_task <taskId>`                                           |
+| Find an old task   | `search "kanban-md #NNN"` or `search "<title>"`               |
+| Claim it           | `update_task_status <taskId> in-progress` + comment the owner |
+| Hand off to review | `create_task_comment` with the branch + commit SHA            |
+| Hand to shipping   | `update_task_status <taskId> shipping`                        |
+| Close it           | `update_task_status <taskId> done`                            |
+| Undo a wrong move  | `update_task_status <taskId> backlog`                         |
+| Who am I           | `whoami`                                                      |
 
-Upstream documentation: <https://github.com/antopolskiy/kanban-md>
+REST fallback for scripts: `https://kaneo.alejoframes.com/api` with
+`Authorization: Bearer $(cat ~/.kaneo-api-key)` and a **custom User-Agent**
+(Cloudflare answers 403/1010 to Python's default `urllib` agent).
 
-## Task file format
+## Task description format
 
 ```markdown
----
-id: 1
-title: R2 upload pipeline
-status: backlog
-priority: high
-created: 2026-07-27T10:30:00Z
-updated: 2026-07-27T10:30:00Z
-tags:
-  - media
----
+**Tarjeta original:** kanban-md #123 · class: `standard`
 
-Optional body: acceptance criteria, affected files, or notes for this slice.
+Goal, verified context, acceptance criteria, affected files, traps.
+Epic: EPIC — …
+Depends on: #120, #121
 ```
 
 ## Rules
 
 - Never skip the board: if you write code for a slice, that slice MUST have a claimed task.
-- Never delete tasks. Move completed ones to `done`.
-- If a kanban-md command fails, report it once and continue with the code — do not block on the board.
+- Never delete tasks. Move completed ones to `Done`; archive with the `archived` status.
+- If an MCP call fails, report it once and continue with the code — do not block on the board.
 - Keep the board and the code in sync at all times.

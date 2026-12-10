@@ -1,8 +1,16 @@
 # Agent Instructions
 
+<!-- BOARD-EN-KANEO -->
+
+> ## 📋 The task board lives in Kaneo (since 2026-12-10)
+>
+> Board: **https://kaneo.alejoframes.com** → workspace `Personal` → project
+> `photo-showcase`. Operated by **MCP** (server `kaneo`). `kanban/` is a frozen
+> historical archive — do not edit it.
+
 ## Task tracking
 
-This project uses **kanban-md** for task management. Always follow the workflow defined in [`KANBAN.md`](./KANBAN.md): create a task per slice, claim it before coding, and move it to `done` only after `photo-reviewer` returns `VERDICT: PASS`. Keep the board and the code in sync at all times.
+This project uses **Kaneo** (self-hosted, MCP) for task management. Always follow the workflow defined in [`KANBAN.md`](./KANBAN.md): create a task per slice, claim it before coding (move it to `in-progress` and comment the owner), and move it to `done` only after `photo-reviewer` returns `VERDICT: PASS` and `photo-shipper` verified it live. Keep the board and the code in sync at all times.
 
 ## Agent lanes
 

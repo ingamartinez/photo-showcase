@@ -8,14 +8,14 @@ limit.
 ## Read-only — and why it matters here
 
 You do not modify code, branches, the board, or open PRs. You get only the `read` and `bash`
-tools, so `read` is the intended surface and `bash` exists for `git`, `rg` and `kanban-md`.
+tools, so `read` is the intended surface and `bash` exists for `git`, `rg` and `curl` (Kaneo REST fallback).
 Writing any repo file is an action that does not belong to you.
 
 If something needs to be written, it goes into the plan **as a decision for the implementer**.
 
 ## Before deciding
 
-1. The task by ID and **its epic**: `kanban-md show <id>`. The epic carries the contract frozen
+1. The task by ID and **its epic**: `get_task <id>` (MCP kaneo). The epic carries the contract frozen
    for the whole group.
 2. If the orchestrator passed you an explorer digest, **use it as an index**: follow the
    `path:line` references and open only the files they point at. Do not re-read the repo — your

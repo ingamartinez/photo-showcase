@@ -30,7 +30,7 @@
     // flag rule and the home rule are substring matches and fire wherever they appear.
     "*sudo *": "deny",
 
-    // Read-only SQL against the production photoshowcase DB (droplet 147.182.138.79,
+    // Read-only SQL against the production photoshowcase DB (contabo-prod 37.60.250.60,
     // the findash_do box). The DB only accepts peer auth, so the only way in is
     // `sudo -u postgres psql` on the droplet — read-only, and nothing like the
     // irreversible local commands the deny above exists for. Sits AFTER that deny

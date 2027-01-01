@@ -1,7 +1,8 @@
 # infra/
 
-Droplet-side scaffolding for deploying photo-showcase as a **second site** on
-the existing DigitalOcean droplet that already runs findash. The CD workflow
+Server-side scaffolding for deploying photo-showcase as a **second site** on
+`contabo-prod` (Contabo Cloud VPS 6, `37.60.250.60`) that also runs findash,
+kaneo, zyeth, gallery and angiosur. The CD workflow
 (`.github/workflows/deploy.yml`) automates the per-release steps; everything in
 this README is one-time host setup **you run by SSH**.
 
@@ -203,8 +204,8 @@ sudo systemctl reload caddy
 
 ### 7. DNS (Cloudflare dashboard)
 
-- `alejoframes.com` (apex) → droplet IP, **proxied** (orange cloud).
-- `www.alejoframes.com` → droplet IP, proxied (Caddy redirects it to the apex).
+- `alejoframes.com` (apex) → `37.60.250.60` (`contabo-prod`), **proxied** (orange cloud).
+- `www.alejoframes.com` → `37.60.250.60`, proxied (Caddy redirects it to the apex).
 - SSL/TLS mode: **Full (strict)**.
 
 ## GitHub Actions secrets (repo settings)
@@ -213,7 +214,7 @@ The deploy workflow needs these repo secrets:
 
 | Secret           | Value                                                       |
 | ---------------- | ----------------------------------------------------------- |
-| `DEPLOY_HOST`    | droplet IP (`147.182.138.79`)                               |
+| `DEPLOY_HOST`    | `contabo-prod` IP (`37.60.250.60`)                          |
 | `DEPLOY_USER`    | `deploy` (low-priv CD user, narrow sudo)                    |
 | `DEPLOY_SSH_KEY` | private key authorized for `deploy` (dedicated, not root's) |
 

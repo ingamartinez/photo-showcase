@@ -103,7 +103,7 @@ credentials file: one fewer file that can go missing unnoticed.
 /srv/photoshowcase/logs/backup.log
 ```
 
-Tail live: `ssh -i ~/.ssh/findash_do root@147.182.138.79 'tail -f /srv/photoshowcase/logs/backup.log'`
+Tail live: `ssh contabo-prod 'tail -f /srv/photoshowcase/logs/backup.log'`
 
 ## Manual one-off run
 
@@ -111,7 +111,7 @@ Every run does both the local dump and the R2 sync — there is no
 schedule-skipping flag to reach for anymore:
 
 ```bash
-ssh -i ~/.ssh/findash_do root@147.182.138.79 'sudo -u photoshowcase /usr/local/bin/photoshowcase-backup.sh'
+ssh contabo-prod 'sudo -u photoshowcase /usr/local/bin/photoshowcase-backup.sh'
 ```
 
 ## Install
